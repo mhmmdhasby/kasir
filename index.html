@@ -1,46 +1,131 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kasir Cemerlang</title>
+  <title>SATE AYAM WEEUUNAKK - Kasir</title>
   <link rel="stylesheet" href="style.css">
+  <!-- QRCode UMD + FALLBACK 3 LAPIS -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/qrcode@1.5.4/build/qrcode.min.js'"></script>
+  <script>
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        if (typeof window.QRCode === 'undefined') {
+          console.warn('QRCode library gagal load, akan pakai fallback api.qrserver.com');
+          window.QR_FALLBACK = true;
+        }
+      }, 1500);
+    });
+  </script>
 </head>
 <body>
-  <div class="container">
-    <h1>Kasir Cemerlang</h1>
-         
-    <!-- menu grid 2 kolom -->
-    <div class="menu-grid">
-      <button class="menu-btn" onclick="tambahKeKeranjang('mie ayam', 15000)">mie ayam  15k</button>
-      <button class="menu-btn" onclick="tambahKeKeranjang('ayam geprek', 13000)">ayam geprek jago   13k</button>
-      <button class="menu-btn" onclick="tambahKeKeranjang('nasi goreng', 15000)">nasi goreng pedas   15k</button>
-      <button class="menu-btn" onclick="tambahKeKeranjang('es teh manis', 5000)">es teh manis  5k</button>
-      <button class="menu-btn" onclick="tambahKeKeranjang('donat', 5000)">donat   5k</button>
-      <button class="menu-btn" onclick="tambahKeKeranjang('sate kambing', 25000)">sate kambing   25k</button>
+  <main class="container">
+
+    <!-- HEADER / BANNER -->
+    <header class="header header-banner">
+      <img src="background.jpg" alt="SATE AYAM WEEUUNAKK" class="banner-img">
+      <div class="header-text">
+        <h1>SATE AYAM WEEUUNAKK</h1>
+        <p>Kasir - Sate Ayam + Lontong - Es Teh - Es Jeruk</p>
+      </div>
+    </header>
+
+    <!-- NAV INFO - PINDAH KE ADMIN -->
+    <div class="nav-info">
+      <div class="nav-info-left">
+        <span class="nav-dot"></span>
+        <span>Kasir</span>
+        <span class="nav-mode">JUALAN</span>
+      </div>
+      <button id="btn-ke-admin" class="link-admin" type="button">Admin →</button>
     </div>
-         
-    <!-- ringkas total dan aksi bayar/reset -->
-    <div class="summary-box">
-      <h3>Total tagihan</h3>
-      <div id="total-harga" class="total-teks">Rp 0</div>
+
+    <!-- DAFTAR MENU -->
+    <section>
+      <div class="section-heading">
+        <h2>Daftar Menu</h2>
+        <span id="jumlah-menu" class="muted">0 menu</span>
+      </div>
+      <div id="ringkasan-stok" class="stok-summary">Memuat stok...</div>
+      <div class="action-btns" style="margin-bottom:12px;">
+        <button id="btn-reset-stok" class="btn-muted" type="button">🔄 Reset Stok Harian</button>
+      </div>
+      <div id="menu-grid" class="menu-grid"><p class="muted">Memuat menu...</p></div>
+    </section>
+
+    <!-- KERANJANG -->
+    <section class="summary-box">
+      <h2>Keranjang</h2>
+      <div id="daftar-keranjang" class="cart-list"><p class="muted">Belum ada menu dipilih.</p></div>
+      <div class="total-row">
+        <strong>Total Tagihan</strong>
+        <strong id="total-harga">Rp0</strong>
+      </div>
       <div class="action-btns">
-        <button id="btn-bayar" class="btn-main" onclick="buatTransaksiQR()" disabled>Buat QR</button>
-        <button id="btn-reset" class="btn-reset" onclick="resetKeranjang()">Reset</button>
+        <button id="btn-bayar" class="btn-main" type="button" disabled>Buat QR</button>
+        <button id="btn-reset" class="btn-danger" type="button">Reset</button>
       </div>
-    </div>
-         
-    <!-- area tampil qr code -->
-    <div id="qr-section" class="hidden">
-      <h3>ID <span id="tx-id-display">-</span></h3>
+    </section>
+
+    <!-- PEMBAYARAN / QR -->
+    <section id="qr-section" class="qr-section hidden">
+      <h2>Pembayaran</h2>
+      <p class="small">ID Transaksi: <strong id="tx-id-display">-</strong></p>
       <canvas id="qr-canvas"></canvas>
+      <img id="qr-img" alt="QR Code" style="display:none; width:180px; height:180px; margin:10px auto;">
       <div id="status-box" class="status-box status-pending">
-        Status: <strong id="status-teks">Menunggu scan...</strong>
+        Status: <strong id="status-teks">Menunggu pembayaran...</strong>
       </div>
+      <p class="small muted">QR ini berisi ID transaksi untuk simulasi.</p>
+      <p class="small muted">Transaksi tersimpan di Firebase QR (rpl25-b6db4).</p>
+      <div class="action-btns" style="margin-top:10px;">
+        <button id="btn-tandai-lunas" class="btn-main" type="button">✅ Simulasi Sudah Bayar</button>
+      </div>
+      <p id="pesan-qr" class="message"></p>
+    </section>
+
+    <!-- RIWAYAT TRANSAKSI KASIR -->
+    <section class="history-panel">
+      <h2>Riwayat Transaksi Terbaru</h2>
+      <div id="riwayat-transaksi"><p class="muted">Memuat riwayat...</p></div>
+    </section>
+
+    <!-- ELEMEN DUMMY ADMIN - PAKAI id="dummy", BUKAN class="hidden" -->
+    <div id="dummy" style="display:none;">
+      <form id="form-menu">
+        <input type="hidden" id="menu-id">
+        <input id="nama-menu" type="text">
+        <input id="harga-menu" type="number">
+        <input id="gambar-menu" type="url">
+        <input id="stok-menu" type="number">
+        <input id="stok-awal-menu" type="number">
+        <select id="satuan-menu"><option value="Porsi">Porsi</option></select>
+        <button id="simpan-menu" type="submit"></button>
+        <button id="batal-edit" type="button"></button>
+      </form>
+      <p id="pesan-menu" class="message"></p>
+      <span id="jumlah-menu-crud">0</span>
+      <div id="menu-grid-crud"></div>
+      <div id="saldo-masuk">Rp0</div>
+      <input id="filter-tanggal" type="date">
+      <select id="sort-pendapatan"><option value="terbaru">Terbaru</option></select>
+      <button id="btn-filter-hari" type="button"></button>
+      <button id="btn-reset-filter" type="button"></button>
+      <div id="total-pendapatan-hari"></div>
+      <div id="daftar-pendapatan"></div>
+      <div id="riwayat-pendapatan"></div>
+      <button id="btn-ke-kasir" type="button"></button>
     </div>
-  </div>
-  
+
+    <p id="pesan-utama" class="message"></p>
+  </main>
+
+  <!-- NAVIGASI CADANGAN - kalau main.js gagal load, tombol tetap bisa pindah -->
+  <script>
+    document.getElementById('btn-ke-admin').addEventListener('click', function() {
+      window.location.href = 'admin.html';
+    });
+  </script>
   <script type="module" src="main.js"></script>
 </body>
 </html>

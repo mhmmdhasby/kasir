@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SATE AYAM WEEUUNAKK - Admin</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- QRCode UMD + FALLBACK 3 LAPIS - disamakan dengan index.html -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/qrcode@1.5.4/build/qrcode.min.js'"></script>
+  <script>
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        if (typeof window.QRCode === 'undefined') {
+          console.warn('QRCode library gagal load, akan pakai fallback api.qrserver.com');
+          window.QR_FALLBACK = true;
+        }
+      }, 1500);
+    });
+  </script>
+</head>
+<body>
+  <main class="container">
+
+    <!-- HEADER / BANNER -->
+    <header class="header header-banner">
+      <img src="background.jpg" alt="SATE AYAM WEEUUNAKK" class="banner-img">
+      <div class="header-text">
+        <h1>SATE AYAM WEEUUNAKK</h1>
+        <p>Admin - Kelola Menu & Pendapatan</p>
+      </div>
+    </header>
+
+    <!-- NAV INFO - PINDAH KE KASIR -->
+    <div class="nav-info">
+      <div class="nav-info-left">
+        <span class="nav-dot admin"></span>
+        <span>Admin</span>
+        <span class="nav-mode admin">CRUD & LAPORAN</span>
+      </div>
+      <button id="btn-ke-kasir" class="link-admin ke-kasir" type="button">← Kasir</button>
+    </div>
+
+    <!-- TAB -->
+    <nav class="nav-tabs">
+      <button id="tab-crud" class="tab-btn aktif" data-tab="crud" type="button">📝 Kelola Menu</button>
+      <button id="tab-pendapatan" class="tab-btn" data-tab="pendapatan" type="button">💰 Pendapatan</button>
+    </nav>
+
+    <!-- PAGE 1: CRUD -->
+    <div id="page-crud" class="page aktif">
+      <section class="admin-panel">
+        <h2>Kelola Menu (CRUD + Stok)</h2>
+        <p class="small muted" style="margin-bottom:10px;">Tambah, Edit, Hapus menu dan atur stok di sini. Perubahan langsung tampil di menu Kasir.</p>
+        <p class="small muted" style="margin-bottom:10px;">Menu tersimpan di Firebase DATA (insan-cemerlang-1e0d1).</p>
+        <form id="form-menu">
+          <input type="hidden" id="menu-id">
+          <label for="nama-menu">Nama menu</label>
+          <input id="nama-menu" type="text" placeholder="Contoh: Sate Ayam + Lontong" required maxlength="60">
+          <label for="harga-menu">Harga (Rp)</label>
+          <input id="harga-menu" type="number" min="1" step="1" placeholder="15000" required>
+          <label for="gambar-menu">URL gambar (opsional)</label>
+          <input id="gambar-menu" type="url" placeholder="https://...">
+          <label for="stok-menu">Stok Porsi Per Hari</label>
+          <input id="stok-menu" type="number" min="0" step="1" placeholder="Contoh: 50" required>
+          <label for="stok-awal-menu">Stok Awal (Untuk Reset Harian)</label>
+          <input id="stok-awal-menu" type="number" min="0" step="1" placeholder="Contoh: 50" required>
+          <label for="satuan-menu">Satuan</label>
+          <select id="satuan-menu">
+            <option value="Porsi">Porsi</option>
+            <option value="Pcs">Pcs</option>
+            <option value="Gelas">Gelas</option>
+          </select>
+          <div class="form-actions">
+            <button id="simpan-menu" class="btn-main" type="submit">Tambah Menu</button>
+            <button id="batal-edit" class="btn-muted hidden" type="button">Batal Edit</button>
+          </div>
+        </form>
+        <p id="pesan-menu" class="message"></p>
+      </section>
+
+      <section>
+        <div class="section-heading">
+          <h2>Daftar Menu - Edit / Hapus</h2>
+          <span id="jumlah-menu-crud" class="muted">0 menu</span>
+        </div>
+        <div id="menu-grid-crud" class="menu-grid"><p class="muted">Memuat menu...</p></div>
+      </section>
+    </div>
+
+    <!-- PAGE 2: PENDAPATAN -->
+    <div id="page-pendapatan" class="page">
+      <section class="saldo-card">
+        <div>↗ Saldo Masuk</div>
+        <div id="saldo-masuk" class="saldo-nominal">Memuat...</div>
+        <small>Total pembayaran yang sudah lunas</small>
+        <br><small>Dibaca dari Firebase QR (rpl25-b6db4) - collection transaksi</small>
+      </section>
+
+      <section class="history-panel">
+        <h2>Pendapatan Per Hari</h2>
+        <label for="filter-tanggal">Pilih Tanggal</label>
+        <input id="filter-tanggal" type="date">
+        <label for="sort-pendapatan">Urutkan</label>
+        <select id="sort-pendapatan">
+          <option value="terbaru">Tanggal Terbaru dulu</option>
+          <option value="terlama">Tanggal Terlama dulu</option>
+          <option value="terbesar">Pendapatan Terbesar dulu</option>
+          <option value="terkecil">Pendapatan Terkecil dulu</option>
+        </select>
+        <div class="action-btns">
+          <button id="btn-filter-hari" class="btn-main" type="button">Tampilkan</button>
+          <button id="btn-reset-filter" class="btn-muted" type="button">Semua Hari</button>
+        </div>
+        <div id="total-pendapatan-hari" class="stok-summary">Memuat pendapatan...</div>
+        <div id="daftar-pendapatan"><p class="muted">Memuat pendapatan...</p></div>
+      </section>
+
+      <section class="history-panel">
+        <h2>Riwayat Transaksi Lunas</h2>
+        <div id="riwayat-pendapatan"><p class="muted">Memuat riwayat...</p></div>
+      </section>
+    </div>
+
+    <!-- ELEMEN DUMMY KASIR - PAKAI id="dummy", BUKAN class="hidden" -->
+    <div id="dummy" style="display:none;">
+      <span id="jumlah-menu">0</span>
+      <div id="menu-grid"></div>
+      <div id="ringkasan-stok"></div>
+      <div id="daftar-keranjang"></div>
+      <span id="total-harga">Rp0</span>
+      <button id="btn-bayar" type="button"></button>
+      <button id="btn-reset" type="button"></button>
+      <button id="btn-reset-stok" type="button"></button>
+      <div id="qr-section"></div>
+      <span id="tx-id-display"></span>
+      <canvas id="qr-canvas"></canvas>
+      <img id="qr-img" alt="">
+      <div id="status-box"></div>
+      <span id="status-teks"></span>
+      <button id="btn-tandai-lunas" type="button"></button>
+      <div id="riwayat-transaksi"></div>
+      <button id="btn-ke-admin" type="button"></button>
+    </div>
+
+    <p id="pesan-utama" class="message"></p>
+  </main>
+
+  <!-- SCRIPT TAB + NAVIGASI - INLINE BIAR TIDAK BENTROK DENGAN main.js -->
+  <script>
+    function pindahTab(nama) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('aktif'));
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('aktif'));
+      var btn = document.querySelector('.tab-btn[data-tab="' + nama + '"]');
+      var page = document.getElementById('page-' + nama);
+      if (btn) btn.classList.add('aktif');
+      if (page) page.classList.add('aktif');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.getElementById('tab-crud').addEventListener('click', function() { pindahTab('crud'); });
+    document.getElementById('tab-pendapatan').addEventListener('click', function() { pindahTab('pendapatan'); });
+
+    // Navigasi cadangan - kalau main.js gagal load, tombol tetap bisa pindah
+    document.getElementById('btn-ke-kasir').addEventListener('click', function() {
+      window.location.href = 'index.html';
+    });
+  </script>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
